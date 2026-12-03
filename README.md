@@ -20,7 +20,7 @@ Ce dépôt publie, en lecture seule, le code qui prouve que l'Exit Club n'a acc�
 
 ## La version
 
-Version en ligne correspondante : `41700e8` (03/12/2026). La même version est affichée sur https://app.exit.club/code/patrimoine, page construite en même temps que le site.
+Version en ligne correspondante : `fe2e63a` (03/12/2026). La même version est affichée sur https://app.exit.club/code/patrimoine, page construite en même temps que le site.
 
 ## Vérifier soi-même
 

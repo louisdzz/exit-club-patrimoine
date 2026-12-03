@@ -14,7 +14,7 @@ import { isThrottled, recordFailure, sql } from "@/lib/db";
 export const runtime = "nodejs";
 
 const SEUIL = 3;
-const CLE = /^[a-z0-9][a-z0-9:-]{1,79}$/;
+const CLE = /^[a-z0-9][a-z0-9:-]{1,129}$/;
 
 const json = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
