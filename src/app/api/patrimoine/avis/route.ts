@@ -10,6 +10,7 @@
 import { NextResponse } from "next/server";
 import { getAnnuaireAccess } from "@/lib/annuaire-access";
 import { isThrottled, recordFailure, sql } from "@/lib/db";
+import { BOITE_ALERTES, sendEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -86,8 +87,28 @@ export async function POST(req: Request) {
       INSERT INTO patrimoine_avis (account_id, etablissement, etoiles)
       VALUES (${s.sub}, ${cle}, ${etoiles})
       ON CONFLICT (account_id, etablissement) DO UPDATE SET etoiles = EXCLUDED.etoiles, updated_at = now()`;
+    // Alerte à Louis, sans l'identité du membre : la note reste anonyme.
+    await sendEmail({
+      to: BOITE_ALERTES,
+      subject: `⭐ [Notes] ${cle} : ${etoiles} étoile${etoiles > 1 ? "s" : ""}`,
+      html: `<p style="font-family:Helvetica,Arial,sans-serif">Note anonyme déposée dans l'app : <b>${cle}</b>, ${etoiles} sur 5.</p>`,
+    }).catch(() => false);
     return json({ ok: true });
   } catch {
     return json({ error: "Service momentanément indisponible. Rien n'a été enregistré." }, 503);
+  }
+}
+
+/** Le membre efface toutes ses étoiles. */
+export async function DELETE(req: Request) {
+  if (req.headers.get("origin") !== new URL(req.url).origin) return json({ error: "Origine refusée." }, 403);
+  try {
+    const s = await membre();
+    if (!s) return json({ error: "Réservé aux membres." }, 403);
+    await schema();
+    const rows = await sql`DELETE FROM patrimoine_avis WHERE account_id = ${s.sub} RETURNING etablissement`;
+    return json({ ok: true, supprimees: rows.length });
+  } catch {
+    return json({ error: "Service momentanément indisponible." }, 503);
   }
 }
